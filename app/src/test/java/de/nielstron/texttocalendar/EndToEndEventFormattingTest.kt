@@ -1,5 +1,6 @@
 package de.nielstron.texttocalendar
 
+import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -8,6 +9,7 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import java.time.Duration
@@ -15,6 +17,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.util.concurrent.TimeUnit
 
 class EndToEndEventFormattingTest {
 
@@ -251,6 +254,113 @@ class EndToEndEventFormattingTest {
             DateTimeParser.toZonedDateTime(parsedEvent.endTime!!)
         )
     }
+
+    @Test
+    fun consecutiveImagesSendOnlyTheCurrentAttachmentAndNote() = runBlocking {
+        val first = "data:image/png;base64,AQID"
+        val second = "data:image/jpeg;base64,BAUG"
+        val settings = PromptSettings(server.url("/").toString(), "test-key", testModel,
+            AppPreferencesConfig.DEFAULT_REASONING_EFFORT, true, "en", "English")
+        for ((attachment, note, reply) in listOf(Triple(first, "Unique first note", """{"title":"First"}"""),
+            Triple(second, "", "{}"))) {
+            enqueueResponse(reply)
+            val response = sendPromptToModel(note, settings, imageDataUrl = attachment)
+            assertEquals(reply, response)
+            val request = server.takeRequest()
+            assertEquals("/chat/completions", request.path)
+            val messages = JsonParser.parseString(request.body.readUtf8()).asJsonObject.getAsJsonArray("messages")
+            assertEquals(1, messages.size())
+            val parts = messages.single().asJsonObject.getAsJsonArray("content")
+            assertEquals(2, parts.size())
+            assertEquals("text", parts[0].asJsonObject["type"].asString)
+            val prompt = parts[0].asJsonObject["text"].asString
+            assertEquals(note.isNotEmpty(), prompt.contains("Unique first note"))
+            assertEquals("image_url", parts[1].asJsonObject["type"].asString)
+            assertEquals(attachment, parts[1].asJsonObject.getAsJsonObject("image_url")["url"].asString)
+        }
+        enqueueResponse("{}")
+        sendPromptToModel("Text only", settings)
+        val messages = JsonParser.parseString(server.takeRequest().body.readUtf8()).asJsonObject.getAsJsonArray("messages")
+        assertTrue(messages.single().asJsonObject["content"].asJsonPrimitive.asString.contains("Text only"))
+    }
+
+    @Test
+    fun retriesOnceWithOnlyTheRequestedCropWhenNothingWasFound() = runBlocking {
+        val first = "data:image/jpeg;base64,AQID"
+        val crop = "data:image/png;base64,BAUG"
+        enqueueResponse("""{"moreDetail":{"left":200,"top":340,"right":800,"bottom":570}}""")
+        enqueueResponse("""{"title":"Concert","startTime":"2026-04-17"}""")
+
+        val event = extractEventFromInput("Check this flyer", retrySettings(), { summary, _ -> summary }, first) { region ->
+            assertEquals(ImageRegion(200, 340, 800, 570), region)
+            crop
+        }
+
+        assertEquals("Concert", event.title)
+        assertEquals(2, server.requestCount)
+        val firstParts = recordedImageParts()
+        val secondParts = recordedImageParts()
+        assertEquals(first, firstParts[1].asJsonObject.getAsJsonObject("image_url")["url"].asString)
+        val secondImage = secondParts[1].asJsonObject.getAsJsonObject("image_url")
+        assertEquals(crop, secondImage["url"].asString)
+        assertEquals("high", secondImage["detail"].asString)
+        val secondPrompt = secondParts[0].asJsonObject["text"].asString
+        assertTrue(secondPrompt.contains("Check this flyer"))
+        assertTrue(secondPrompt.contains("close-up"))
+    }
+
+    @Test
+    fun partialDateNeverRequestsACropEvenWithAValidHint() = runBlocking {
+        enqueueResponse("""{"startTime":"2026-04-17","moreDetail":{"left":10,"top":20,"right":800,"bottom":900}}""")
+        val event = extractEventFromInput("", retrySettings(), { summary, _ -> summary }, "data:image/jpeg;base64,AQID") {
+            error("One usable date is enough")
+        }
+        assertEquals("2026-04-17", event.startTime?.toLocalDate().toString())
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun invalidHintsAndTextOnlyInputsDoNotRetry() = runBlocking {
+        val validHint = """{"moreDetail":{"left":10,"top":20,"right":800,"bottom":900}}"""
+        val responses = listOf(
+            """{"moreDetail":{"left":-1,"top":20,"right":800,"bottom":900}}""" to "data:image/jpeg;base64,AQID",
+            "{}" to "data:image/jpeg;base64,AQID",
+            validHint to null,
+        )
+        for ((response, imageUrl) in responses) {
+            enqueueResponse(response)
+            val failure = runCatching {
+                extractEventFromInput("Find an event", retrySettings(), { summary, _ -> summary }, imageUrl) {
+                    error("This response cannot trigger an image retry")
+                }
+            }.exceptionOrNull() as NoEventDetailsException
+            if (response != validHint) assertNull(failure.region)
+        }
+        assertEquals(responses.size, server.requestCount)
+    }
+
+    @Test
+    fun secondMoreDetailHintDoesNotTriggerAThirdRequest() = runBlocking {
+        val hint = """{"moreDetail":{"left":10,"top":20,"right":800,"bottom":900}}"""
+        enqueueResponse(hint)
+        enqueueResponse(hint)
+        val failure = runCatching {
+            extractEventFromInput("", retrySettings(), { summary, _ -> summary }, "data:image/jpeg;base64,AQID") {
+                "data:image/jpeg;base64,BAUG"
+            }
+        }.exceptionOrNull()
+        assertTrue(failure is NoEventDetailsException)
+        assertEquals(2, server.requestCount)
+    }
+
+    private fun retrySettings() = PromptSettings(
+        server.url("/").toString(), "test-key", testModel,
+        AppPreferencesConfig.DEFAULT_REASONING_EFFORT, true, "en", "English",
+    )
+
+    private fun recordedImageParts() = JsonParser.parseString(
+        requireNotNull(server.takeRequest(1, TimeUnit.SECONDS)).body.readUtf8()
+    ).asJsonObject.getAsJsonArray("messages").single().asJsonObject.getAsJsonArray("content")
 
     private fun enqueueResponse(rawEventJson: String) {
         val openAiResponse = OpenAiResponse(

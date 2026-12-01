@@ -1,0 +1,1 @@
+Crea eventos de calendario a partir de capturas de pantalla, fotos y mensajes.

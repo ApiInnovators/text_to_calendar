@@ -1,0 +1,7 @@
+Kopiere eine Einladung, wähle einen Screenshot einer Terminbestätigung oder teile ein Konzertplakat, um einen Kalenderentwurf zu erstellen. Die Zwischenablage unterstützt Text und Bilder. Tippe auf „Camera“, um ein Foto aufzunehmen, oder auf „Gallery“, um ein Bild auszuwählen.
+
+Du kannst auch Text einfügen, einen Ausschnitt aus einer E-Mail teilen oder einen Termin auf einer Webseite markieren. Die KI erkennt Titel, Datum, Anfangs- und Endzeit sowie Ort, sofern sie im Text stehen. In deiner Kalender-App öffnet sich ein Entwurf, den du prüfen, bearbeiten und speichern kannst.
+
+Diese Aktionen senden den gewählten Text oder das Bild an deinen eingestellten KI-Dienst. Sobald ein Termindetail erkannt wird, öffnet sich der Kalender. Über „Insert manually“ kannst du den Text vorher bearbeiten oder ein Bild prüfen. Mit Zurück gelangst du vom Kalender zum Editor.
+
+Titelbild erstellt mit hotpot.ai, Store-Screenshots mit screenshots.pro.

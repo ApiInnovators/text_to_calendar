@@ -7,7 +7,7 @@ class DebugEventExtractionTest {
 
     @Test
     fun testSpecificEventText() = runBlocking {
-        val apiKey = de.nielstron.texttocalendar.BuildConfig.DEFAULT_API_KEY
+        val apiKey = de.nielstron.texttocalendar.BundledApiKey.value
         val baseUrl = "https://api.openai.com/v1/"
         
         if (apiKey.isNullOrEmpty()) {

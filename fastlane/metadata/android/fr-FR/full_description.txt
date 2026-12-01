@@ -1,0 +1,7 @@
+Copiez une invitation, choisissez une capture de rendez-vous ou partagez une affiche de concert pour créer un brouillon dans votre agenda. Le presse-papiers accepte le texte et les images. Touchez « Camera » pour prendre une photo ou « Gallery » pour choisir une image.
+
+Vous pouvez aussi coller du texte, partager un extrait d’e-mail ou sélectionner les détails d’un événement sur une page web. L’IA extrait le titre, la date, les heures de début et de fin ainsi que le lieu lorsque ces informations figurent dans le texte. Un brouillon s’ouvre dans votre agenda pour que vous puissiez le vérifier, le modifier et l’enregistrer.
+
+Ces raccourcis envoient le texte ou l’image au service d’IA configuré. L’agenda s’ouvre dès qu’un détail est reconnu. Choisissez « Insert manually » pour modifier le texte ou vérifier une image au préalable. Le bouton Retour de l’agenda vous ramène à l’éditeur.
+
+Visuel de présentation créé avec hotpot.ai et captures de la fiche avec screenshots.pro.

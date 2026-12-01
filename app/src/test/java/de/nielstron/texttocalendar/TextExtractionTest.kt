@@ -4,7 +4,6 @@ import kotlinx.serialization.json.Json
 import org.junit.Test
 import org.junit.Assert.*
 import java.time.LocalDateTime
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 class TextExtractionTest {
@@ -88,15 +87,13 @@ class TextExtractionTest {
             }
         """.trimIndent()
 
-        val fallbackNow = ZonedDateTime.of(2024, 5, 10, 12, 0, 0, 0, ZoneOffset.UTC)
         val event = parseEventResponse(
             response = response,
             originalText = "Original text",
             descriptionFormatter = { summary, original -> "$summary\n$original" },
-            nowProvider = { fallbackNow }
         )
 
-        assertEquals(fallbackNow, event.startTime)
+        assertNull(event.startTime)
         assertNull(event.endTime)
     }
 

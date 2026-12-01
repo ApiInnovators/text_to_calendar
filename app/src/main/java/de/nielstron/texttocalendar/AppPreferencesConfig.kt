@@ -18,7 +18,7 @@ object AppPreferencesConfig {
     const val KEY_REASONING_EFFORT = "reasoning_effort"
 
     const val DEFAULT_ENDPOINT = "https://api.openai.com/v1/"
-    const val DEFAULT_MODEL = "gpt-5-nano"
+    const val DEFAULT_MODEL = "gpt-6.1-terra"
     const val DEFAULT_FORCE_JSON = true
     const val DEFAULT_REASONING_EFFORT = "low"
 

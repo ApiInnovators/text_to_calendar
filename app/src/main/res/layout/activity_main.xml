@@ -1,69 +1,186 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    xmlns:ads="http://schemas.android.com/apk/res-auto"
     android:id="@+id/enteredText"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_margin="25dp">
-
-
-    <EditText
-        android:id="@+id/editTextText"
-        android:layout_width="373dp"
-        android:layout_height="188dp"
-        android:ems="10"
-        android:gravity="center|top"
-        android:hint="Enter natural language event description"
-        android:inputType="textMultiLine"
-        app:layout_constraintBottom_toTopOf="@+id/createEventButton"
-        app:layout_constraintEnd_toEndOf="@+id/createEventButton"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <Button
-        android:id="@+id/createEventButton"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="Create Event"
-        app:layout_constraintBottom_toTopOf="@+id/progressBar"
-        app:layout_constraintEnd_toEndOf="@+id/progressBar"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/editTextText" />
-
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:visibility="invisible"
-        app:layout_constraintBottom_toTopOf="@+id/errorText"
-        app:layout_constraintEnd_toEndOf="@+id/errorText"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/createEventButton" />
-
-
-    <TextView
-        android:id="@+id/errorText"
-        android:layout_width="372dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/adView"
-        app:layout_constraintEnd_toEndOf="@+id/createEventButton"
-        app:layout_constraintTop_toBottomOf="@+id/progressBar" />
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
 
     <com.google.android.gms.ads.AdView
-        app:layout_constraintTop_toBottomOf="@+id/errorText"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/createEventButton"
         android:id="@+id/adView"
-        android:layout_width="371dp"
-        android:layout_height="91dp"
-        tools:layout_editor_absoluteX="3dp"
-        tools:layout_editor_absoluteY="591dp"
-        ads:adSize="BANNER"
-        ads:adUnitId="ca-app-pub-2079363477505727/7557282852" />
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="12dp"
+        android:layout_gravity="center_horizontal"
+        app:adSize="BANNER"
+        app:adUnitId="ca-app-pub-2079363477505727/7557282852" />
 
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/mainContent"
+            android:orientation="vertical"
+            android:gravity="bottom"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="16dp"
+            android:focusableInTouchMode="true">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <LinearLayout
+                android:id="@+id/manualEditor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <LinearLayout
+                    android:id="@+id/inputRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="188dp"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/attachmentPanel"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:id="@+id/imagePreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="fitCenter"
+                            android:contentDescription="@string/image_preview" />
+
+                        <ImageButton
+                            android:id="@+id/removeImageButton"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_gravity="end|top"
+                            android:background="@drawable/remove_image_background"
+                            android:contentDescription="@string/remove_image"
+                            android:src="@drawable/ic_remove_image" />
+                    </FrameLayout>
+
+                    <de.nielstron.texttocalendar.EventNoteEditor
+                        android:id="@+id/editTextText"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:gravity="center|top"
+                        android:scrollbars="vertical"
+                        android:fadeScrollbars="false"
+                        android:hint="@string/text_hint"
+                        android:inputType="textMultiLine" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/createEventButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="@string/create_event"
+                    app:icon="@drawable/ic_create_event"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButtonGroup
+                    style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+                    android:id="@+id/attachmentSources"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/chooseImageButton"
+                        style="@style/CalendarImageSourceButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="52dp"
+                        android:text="@string/gallery"
+                        android:contentDescription="@string/choose_from_gallery"
+                        app:icon="@drawable/ic_image" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/cameraImageButton"
+                        style="@style/CalendarImageSourceButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="52dp"
+                        android:text="@string/camera"
+                        android:contentDescription="@string/take_photo"
+                        app:icon="@drawable/ic_camera" />
+                </com.google.android.material.button.MaterialButtonGroup>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/errorText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reportBugButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/report_bug"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/sourceActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/fromClipboardButton"
+                    style="@style/CalendarSourceButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/from_clipboard"
+                    app:icon="@drawable/ic_clipboard" />
+                <com.google.android.material.button.MaterialButtonGroup
+                    style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+                    android:layout_marginBottom="8dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fromImageButton"
+                        style="@style/CalendarImageSourceButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/gallery"
+                        android:contentDescription="@string/choose_from_gallery"
+                        app:icon="@drawable/ic_image" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fromCameraButton"
+                        style="@style/CalendarImageSourceButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/camera"
+                        android:contentDescription="@string/take_photo"
+                        app:icon="@drawable/ic_camera" />
+                </com.google.android.material.button.MaterialButtonGroup>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/manualButton"
+                    style="@style/CalendarSourceButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/insert_manually"
+                    app:icon="@drawable/ic_edit_note" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

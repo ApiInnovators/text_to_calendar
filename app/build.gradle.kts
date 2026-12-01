@@ -1,5 +1,7 @@
 import java.io.FileInputStream
 import java.util.Properties
+import java.security.SecureRandom
+import java.util.Base64
 import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 import org.gradle.testing.jacoco.tasks.JacocoReport
 
@@ -13,6 +15,12 @@ plugins {
 val apikeyPropertiesFile = rootProject.file("secrets.properties")
 val apikeyProperties = Properties()
 apikeyProperties.load(FileInputStream(apikeyPropertiesFile))
+val bundledKeyBytes = apikeyProperties.getProperty("DEFAULT_API_KEY")
+    .removeSurrounding("\"").toByteArray(Charsets.UTF_8)
+val bundledKeyMask = ByteArray(bundledKeyBytes.size).also { SecureRandom().nextBytes(it) }
+val bundledKeyData = ByteArray(bundledKeyBytes.size) {
+    (bundledKeyBytes[it].toInt() xor bundledKeyMask[it].toInt()).toByte()
+}
 
 android {
     namespace = "de.nielstron.texttocalendar"
@@ -26,11 +34,12 @@ android {
         applicationId = "de.nielstron.texttocalendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1_2_2
-        versionName = "1.2.2"
+        versionCode = 127
+        versionName = "1.2.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "DEFAULT_API_KEY", apikeyProperties.getProperty("DEFAULT_API_KEY"))
+        buildConfigField("String", "BUNDLED_KEY_DATA", "\"${Base64.getEncoder().encodeToString(bundledKeyData)}\"")
+        buildConfigField("String", "BUNDLED_KEY_MASK", "\"${Base64.getEncoder().encodeToString(bundledKeyMask)}\"")
         
         multiDexEnabled = true
     }
@@ -109,6 +118,7 @@ val jacocoTestReport by tasks.registering(JacocoReport::class) {
 
 dependencies {
 
+    implementation("com.google.android.play:review:2.0.2")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("com.google.android.material:material:1.13.0")
@@ -116,6 +126,7 @@ dependencies {
     implementation("androidx.compose.material3:material3-android:1.3.2")
     implementation("androidx.constraintlayout:constraintlayout:2.2.1")
     implementation("com.google.android.gms:play-services-ads:24.5.0")
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")

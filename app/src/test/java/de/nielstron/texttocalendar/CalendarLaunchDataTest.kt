@@ -23,7 +23,7 @@ class CalendarLaunchDataTest {
         assertEquals(event.title, launchData.title)
         assertEquals(event.description, launchData.description)
         assertEquals(event.location, launchData.location)
-        assertEquals(event.startTime.toInstant().toEpochMilli(), launchData.startTimeEpochMillis)
+        assertEquals(event.startTime!!.toInstant().toEpochMilli(), launchData.startTimeEpochMillis)
         assertEquals(event.endTime!!.toInstant().toEpochMilli(), launchData.endTimeEpochMillis)
         assertEquals(event.startTime.zone.id, launchData.startTimeZoneId)
         assertEquals(event.endTime!!.zone.id, launchData.endTimeZoneId)
@@ -42,7 +42,7 @@ class CalendarLaunchDataTest {
 
         val launchData = buildCalendarLaunchData(event)
 
-        assertEquals(event.startTime.toInstant().toEpochMilli(), launchData.startTimeEpochMillis)
+        assertEquals(event.startTime!!.toInstant().toEpochMilli(), launchData.startTimeEpochMillis)
         assertNull(launchData.endTimeEpochMillis)
         assertNull(launchData.location)
         assertEquals(event.startTime.zone.id, launchData.startTimeZoneId)

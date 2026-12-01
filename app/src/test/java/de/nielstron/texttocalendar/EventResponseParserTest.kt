@@ -3,13 +3,42 @@ package de.nielstron.texttocalendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 class EventResponseParserTest {
 
     @Test
-    fun missingStartTimeFallsBackToNow() {
+    fun isolatedVenueSurvivesOtherMissingFields() {
+        val event = parseEventResponse(
+            """{"location":"City Library","title":null,"summary":null,"notes":null}""",
+            "Venue: City Library", { _, original -> original },
+        )
+        val draft = buildCalendarLaunchData(event)
+        assertEquals("City Library", draft.location)
+        assertEquals("", draft.title)
+        assertEquals("Venue: City Library", draft.description)
+        assertNull(draft.startTimeEpochMillis)
+        assertNull(draft.endTimeEpochMillis)
+    }
+
+    @Test
+    fun dateAloneKeepsTheDayAndVerbatimSourceText() {
+        val original = "  Friday 10/10/2025\n\n50% ready — bring café notes\t  "
+        val event = parseEventResponse(
+            """{"startTime":"2025-10-10"}""", original,
+            { _, source -> source },
+        )
+        val draft = buildCalendarLaunchData(event)
+        assertEquals(ZonedDateTime.parse("2025-10-10T00:00:00Z").toInstant().toEpochMilli(), draft.startTimeEpochMillis)
+        assertEquals(true, draft.allDay)
+        assertEquals("", draft.title)
+        assertEquals(original, draft.description)
+        assertNull(draft.location)
+        assertNull(draft.endTimeEpochMillis)
+    }
+
+    @Test
+    fun missingStartTimeLeavesCalendarDefault() {
         val response = """
             {
                 "title": "Lunch",
@@ -18,16 +47,14 @@ class EventResponseParserTest {
             }
         """.trimIndent()
 
-        val now = ZonedDateTime.of(2024, 11, 12, 9, 30, 0, 0, ZoneOffset.UTC)
         val event = parseEventResponse(
             response = response,
             originalText = "Lunch at 9:30 on Nov 12",
             descriptionFormatter = { summary, original -> "$summary :: $original" },
-            nowProvider = { now }
         )
 
         assertEquals("Lunch", event.title)
-        assertEquals(now, event.startTime)
+        assertNull(event.startTime)
         assertEquals("Casual meetup :: Lunch at 9:30 on Nov 12", event.description)
         assertNull(event.endTime)
     }
@@ -47,7 +74,6 @@ class EventResponseParserTest {
             response = response,
             originalText = "Planning Session at 10",
             descriptionFormatter = { summary, original -> "$summary -> $original" },
-            nowProvider = { ZonedDateTime.of(2025, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC) }
         )
 
         assertEquals(ZonedDateTime.parse("2025-01-05T10:00:00Z"), event.startTime)

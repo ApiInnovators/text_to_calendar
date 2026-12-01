@@ -10,7 +10,7 @@ class OpenAiServiceTest {
     fun testChatCompletionWithValidResponse() = runBlocking {
         // This test uses the actual OpenAI API with a simple prompt
         // Note: This requires a valid API key and will make a real API call
-        val apiKey = de.nielstron.texttocalendar.BuildConfig.DEFAULT_API_KEY
+        val apiKey = de.nielstron.texttocalendar.BundledApiKey.value
         val baseUrl = "https://api.openai.com/v1/"
         
         if (apiKey.isNullOrEmpty()) {

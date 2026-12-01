@@ -3,11 +3,11 @@ package de.nielstron.texttocalendar
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
-import android.widget.Switch
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.materialswitch.MaterialSwitch
 
 class SettingsActivitiy : AppCompatActivity() {
-    private lateinit var forceJsonSwitch: Switch
+    private lateinit var forceJsonSwitch: MaterialSwitch
     private lateinit var autoTranslateTo: EditText
     private lateinit var keepLanguageFor: EditText
     private lateinit var endpointEdit: EditText
@@ -18,7 +18,7 @@ class SettingsActivitiy : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
-
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         forceJsonSwitch = findViewById(R.id.forceJsonSwitch)
         autoTranslateTo = findViewById(R.id.autoTranslateTo)
@@ -41,6 +41,11 @@ class SettingsActivitiy : AppCompatActivity() {
         resetButton.setOnClickListener {
             resetSettings()
         }
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
     }
 
     override fun onDestroy() {

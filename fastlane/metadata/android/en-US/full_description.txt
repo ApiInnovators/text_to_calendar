@@ -1,0 +1,7 @@
+Copy an invitation, choose a screenshot of an appointment or share a concert flyer to create a draft in your calendar. Create from clipboard works with text and images. Tap Camera to take a photo or Gallery to choose an image.
+
+You can also paste text, share an email excerpt or select event details on a web page. AI extracts the event title, date, start and end times, and location when those details are present. Your calendar app opens with a draft you can review, edit and save.
+
+These shortcuts send the chosen text or image to your configured AI service and open Calendar when an event detail is found. Choose Insert manually to edit text or preview an attachment first. Back from Calendar returns to the editor.
+
+Header image created with hotpot.ai. Store screenshots created with screenshots.pro.

@@ -1,5 +1,8 @@
 package de.nielstron.texttocalendar
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -17,11 +20,24 @@ class OpenAiService(private val baseUrl: String, private val apiKey: String) {
         model: String,
         prompt: String,
         reasoning_effort: String,
-        forceJson: Boolean = true
+        forceJson: Boolean = true,
+        imageDataUrl: String? = null,
+        imageDetail: String? = null,
     ): String {
-        val messages = listOf(
-            Message(role = "user", content = prompt)
-        )
+        val content = if (imageDataUrl == null) JsonPrimitive(prompt) else JsonArray().apply {
+            add(JsonObject().apply {
+                addProperty("type", "text")
+                addProperty("text", prompt)
+            })
+            add(JsonObject().apply {
+                addProperty("type", "image_url")
+                add("image_url", JsonObject().apply {
+                    addProperty("url", imageDataUrl)
+                    imageDetail?.let { addProperty("detail", it) }
+                })
+            })
+        }
+        val messages = listOf(RequestMessage(role = "user", content = content))
         
         val responseFormat = if (forceJson) {
             ResponseFormat(type = "json_object")

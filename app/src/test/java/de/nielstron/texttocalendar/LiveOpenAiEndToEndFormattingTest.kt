@@ -9,7 +9,7 @@ import java.time.ZonedDateTime
 class LiveOpenAiEndToEndFormattingTest {
 
     private fun ensureApiKey(): String {
-        val apiKey = BuildConfig.DEFAULT_API_KEY
+        val apiKey = BundledApiKey.value
         assumeTrue("No OpenAI API key configured; skipping live test", !apiKey.isNullOrBlank())
         return apiKey!!
     }
@@ -25,7 +25,20 @@ class LiveOpenAiEndToEndFormattingTest {
     )
 
     private val descriptionFormatter = { summary: String, original: String ->
-        "$summary\n\nOriginal Text: \n $original"
+        val source = "Original Text:\n$original"
+        if (summary.isBlank()) source else "$summary\n\n$source"
+    }
+
+    @Test
+    fun liveDateOnlyKeepsOriginalTextAndDate() = runBlocking {
+        val text = "Friday 10/10/2025"
+        val response = sendPromptToModel(text, promptSettings(ensureApiKey()))
+        val event = parseEventResponse(response, text, descriptionFormatter)
+        assertEquals(ZonedDateTime.parse("2025-10-10T00:00:00Z"), event.startTime)
+        assertEquals("", event.title)
+        assertEquals("Original Text:\n$text", event.description)
+        assertEquals(null, event.location)
+        assertEquals(null, event.endTime)
     }
 
     @Test

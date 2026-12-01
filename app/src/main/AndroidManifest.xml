@@ -18,7 +18,18 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-2079363477505727~6268251910"/>
+        <provider
+            android:name=".CameraPhotoProvider"
+            android:authorities="${applicationId}.camera"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/camera_photo_paths" />
+        </provider>
         <activity android:name="de.nielstron.texttocalendar.SettingsActivitiy"
+            android:label="@string/settings"
+            android:theme="@style/Theme.CalendarInput"
             android:parentActivityName="de.nielstron.texttocalendar.MainActivity">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
@@ -27,6 +38,8 @@
         <activity
             android:label="@string/share_name"
             android:name="de.nielstron.texttocalendar.MainActivity"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.CalendarInput"
             android:exported="true">
 
             <!-- Your existing intent filters -->
@@ -41,6 +54,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
 
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="image/*" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />

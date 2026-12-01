@@ -1,0 +1,7 @@
+Copia una invitación, elige una captura de una cita o comparte un cartel de un concierto para crear un borrador en el calendario. Puedes usar texto o imágenes del portapapeles. Toca «Camera» para hacer una foto o «Gallery» para elegir una imagen.
+
+También puedes pegar texto, compartir un fragmento de un correo o seleccionar los datos de un evento en una página web. La IA extrae el título, la fecha, las horas de inicio y fin y el lugar si aparecen en el texto. El evento se abre como borrador en tu calendario para que lo revises, edites y guardes.
+
+Estas opciones envían el texto o la imagen al servicio de IA configurado. Si se encuentra algún dato del evento, se abre el calendario. Elige «Insert manually» para editar el texto o revisar una imagen antes de enviarla. Al volver desde el calendario se abre el editor.
+
+Imagen de cabecera creada con hotpot.ai y capturas de la ficha con screenshots.pro.
