@@ -1,5 +1,6 @@
 package de.nielstron.texttocalendar
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.text.Spanned
 import android.text.style.BulletSpan
@@ -10,12 +11,29 @@ import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import androidx.core.text.HtmlCompat
 
+internal fun Intent.sharedInput(): CharSequence? {
+    val item = clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)
+    val extraText = getCharSequenceExtra(Intent.EXTRA_TEXT)
+    val clipText = item?.text
+    val text = if (extraText == null ||
+        (clipText?.toString() == extraText.toString() && clipText.linkCount() > extraText.linkCount())
+    ) clipText else extraText
+    val html = getStringExtra(Intent.EXTRA_HTML_TEXT) ?: item?.htmlText
+    return if (type == "text/html" && html == null && text is String) styledInput(null, text) else
+        styledInput(text, html)
+}
+
+
 internal fun styledInput(text: CharSequence?, html: String?): CharSequence? {
     if (html.isNullOrBlank()) return text
     val styled = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT)
     if (text == null) return styled
+    if (text.linkCount() > styled.linkCount()) return text
     return if (styled.hasMarkdownSpans()) styled else text
 }
+
+private fun CharSequence?.linkCount(): Int =
+    if (this is Spanned) getSpans(0, length, URLSpan::class.java).size else 0
 
 private fun Spanned.hasMarkdownSpans(): Boolean =
     getSpans(0, length, Any::class.java).any {

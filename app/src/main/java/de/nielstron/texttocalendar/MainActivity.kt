@@ -359,14 +359,6 @@ class MainActivity : AppCompatActivity() {
         if (sharedText != null) extractEventAndOpenCalendar() else error.setText(R.string.error_no_shared_text)
     }
 
-    private fun Intent.sharedInput(): CharSequence? {
-        val item = clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)
-        val text = getCharSequenceExtra(Intent.EXTRA_TEXT) ?: item?.text
-        val html = getStringExtra(Intent.EXTRA_HTML_TEXT) ?: item?.htmlText
-        return if (type == "text/html" && html == null && text is String) styledInput(null, text) else
-            styledInput(text, html)
-    }
-
     private fun clearImage() {
         loadImageJob?.cancel()
         deleteCameraPhoto(imageUri)

@@ -2,6 +2,10 @@ package de.nielstron.texttocalendar
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.URLSpan
 import android.os.PersistableBundle
 import android.widget.EditText
 import androidx.test.core.app.ActivityScenario
@@ -20,6 +24,24 @@ class RichTextInputTest {
     fun htmlKeepsHiddenLinkDestinationAndBoldText() {
         val input = requireNotNull(styledInput(label, html))
         assertEquals(rendered, input.toCalendarText().trimEnd('\n'))
+    }
+
+    @Test
+    fun shareKeepsLinkFromClipDataWhenExtraTextIsPlain() {
+        val share = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, label)
+            .apply { clipData = ClipData.newPlainText("Share", linkedLabel()) }
+        assertEquals("$label <$url>", share.sharedInput()?.toCalendarText())
+    }
+
+    @Test
+    fun htmlWithoutLinksDoesNotReplaceAStyledLink() {
+        val input = styledInput(linkedLabel(), "<strong>$label</strong>")
+        assertEquals("$label <$url>", input?.toCalendarText())
+    }
+
+    private fun linkedLabel() = SpannableString(label).apply {
+        setSpan(URLSpan(url), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     @Test
