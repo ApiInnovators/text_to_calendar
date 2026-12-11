@@ -459,9 +459,9 @@ class MainActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 showEditor()
                 val message = getString(R.string.error_trying_to_create_event, e.localizedMessage)
-                val model = AppPreferencesConfig.getSharedPreferences(this)
+                val model = AppPreferencesConfig.getSharedPreferences(this@MainActivity)
                     .getString(AppPreferencesConfig.KEY_MODEL, AppPreferencesConfig.DEFAULT_MODEL)
-                val endpoint = AppPreferencesConfig.getSharedPreferences(this)
+                val endpoint = AppPreferencesConfig.getSharedPreferences(this@MainActivity)
                     .getString(AppPreferencesConfig.KEY_ENDPOINT, AppPreferencesConfig.DEFAULT_ENDPOINT)
                 error.text = if (endpoint == AppPreferencesConfig.DEFAULT_ENDPOINT && model != AppPreferencesConfig.DEFAULT_MODEL) {
                     getString(R.string.error_reset_ai_settings, message)
