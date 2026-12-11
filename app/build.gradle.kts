@@ -34,8 +34,8 @@ android {
         applicationId = "de.nielstron.texttocalendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 129
-        versionName = "1.2.9"
+        versionCode = 130
+        versionName = "1.2.10"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BUNDLED_KEY_DATA", "\"${Base64.getEncoder().encodeToString(bundledKeyData)}\"")
