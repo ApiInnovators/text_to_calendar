@@ -118,6 +118,7 @@ class MainActivity : AppCompatActivity() {
     private val preview by lazy { findViewById<ImageView>(R.id.imagePreview) }
     private val remove by lazy { findViewById<ImageButton>(R.id.removeImageButton) }
     private val reportButton by lazy { findViewById<Button>(R.id.reportBugButton) }
+    private val resetAiSettingsButton by lazy { findViewById<Button>(R.id.resetAiSettingsButton) }
     private val pickImage = registerForActivityResult(PickVisualMedia()) { uri ->
         if (uri != null) useSelectedImage(uri)
     }
@@ -205,6 +206,15 @@ class MainActivity : AppCompatActivity() {
             showEditor()
         }
         reportButton.setOnClickListener { reportBug() }
+        resetAiSettingsButton.setOnClickListener {
+            AppPreferencesConfig.getSharedPreferences(this).edit()
+                .putString(AppPreferencesConfig.KEY_MODEL, AppPreferencesConfig.DEFAULT_MODEL)
+                .putString(AppPreferencesConfig.KEY_API_KEY, null)
+                .apply()
+            error.text = ""
+            resetAiSettingsButton.visibility = View.GONE
+            reportButton.visibility = View.GONE
+        }
         listOf(R.id.fromImageButton, R.id.chooseImageButton).forEach { id ->
             findViewById<Button>(id).setOnClickListener {
                 pickImage.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
@@ -448,7 +458,17 @@ class MainActivity : AppCompatActivity() {
                 throw e
             } catch (e: Exception) {
                 showEditor()
-                error.text = getString(R.string.error_trying_to_create_event, e.localizedMessage)
+                val message = getString(R.string.error_trying_to_create_event, e.localizedMessage)
+                val model = AppPreferencesConfig.getSharedPreferences(this)
+                    .getString(AppPreferencesConfig.KEY_MODEL, AppPreferencesConfig.DEFAULT_MODEL)
+                val endpoint = AppPreferencesConfig.getSharedPreferences(this)
+                    .getString(AppPreferencesConfig.KEY_ENDPOINT, AppPreferencesConfig.DEFAULT_ENDPOINT)
+                error.text = if (endpoint == AppPreferencesConfig.DEFAULT_ENDPOINT && model != AppPreferencesConfig.DEFAULT_MODEL) {
+                    getString(R.string.error_reset_ai_settings, message)
+                } else {
+                    message
+                }
+                resetAiSettingsButton.visibility = if (endpoint == AppPreferencesConfig.DEFAULT_ENDPOINT && model != AppPreferencesConfig.DEFAULT_MODEL) View.VISIBLE else View.GONE
                 reportButton.visibility = View.VISIBLE
             } finally {
                 if (isActive) setExtracting(false)

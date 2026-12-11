@@ -128,6 +128,14 @@
                 android:accessibilityLiveRegion="polite" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/resetAiSettingsButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/reset_ai_settings"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/reportBugButton"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"

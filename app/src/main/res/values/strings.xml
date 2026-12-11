@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Text to Calendar</string>
     <string name="error_trying_to_create_event">Error trying to create Event: %1$s</string>
+    <string name="error_reset_ai_settings">%1$s\n\nYour saved model may be incompatible. Reset the API key and model to their defaults and try again?</string>
+    <string name="reset_ai_settings">Reset API key and model</string>
     <string name="no_value_found">No event found in text</string>
     <string name="original_text_description">Original Text:\n%1$s</string>
     <string name="no_text_entered">No text was entered</string>
