@@ -3,6 +3,7 @@ package de.nielstron.texttocalendar
 import com.google.android.play.core.review.ReviewManagerFactory
 import androidx.lifecycle.Lifecycle
 import android.content.ActivityNotFoundException
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -24,6 +25,7 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.activity.result.contract.ActivityResultContracts.TakePicture
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
@@ -33,6 +35,13 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.MobileAds
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
 // import dev.langchain4j.data.message.UserMessage
 // import dev.langchain4j.model.openai.OpenAiChatModel
 import kotlinx.coroutines.Job
@@ -70,13 +79,59 @@ data class ProperEvent(
 class MainActivity : AppCompatActivity() {
 
     private val reviewPrefs by lazy { getSharedPreferences("play_review", MODE_PRIVATE) }
+    private val updatePrefs by lazy { getSharedPreferences("play_updates", MODE_PRIVATE) }
+    private val updateManager: AppUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
+    private var updateReadyDialogShown = false
+    private val updateResult = registerForActivityResult(StartIntentSenderForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK) Log.i("InAppUpdate", "User did not complete the update flow")
+    }
+    private val updateListener = InstallStateUpdatedListener { state ->
+        if (state.installStatus() == InstallStatus.DOWNLOADED) showReadyToInstallUpdate()
+    }
 
     override fun onStart() {
         super.onStart()
+        updateManager.registerListener(updateListener)
+        requestAvailableUpdate()
         if (!editing && !busy && intent.action == Intent.ACTION_MAIN && reviewPrefs.getInt("drafts", 0) >= 3 &&
             reviewPrefs.getBoolean("multipleDays", false)) {
             requestPlayReview()
         }
+    }
+
+    override fun onStop() {
+        updateManager.unregisterListener(updateListener)
+        super.onStop()
+    }
+
+    private fun requestAvailableUpdate() {
+        if (intent.action != Intent.ACTION_MAIN) return
+        updateManager.appUpdateInfo.addOnSuccessListener(this) { info ->
+            val requestedVersion = updatePrefs.getInt("requestedVersion", 0)
+            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) &&
+                info.availableVersionCode() > requestedVersion) {
+                updatePrefs.edit().putInt("requestedVersion", info.availableVersionCode()).apply()
+                updateManager.startUpdateFlowForResult(
+                    info,
+                    updateResult,
+                    AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                )
+            } else if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                showReadyToInstallUpdate()
+            }
+        }
+    }
+
+    private fun showReadyToInstallUpdate() {
+        if (updateReadyDialogShown || isFinishing || isDestroyed) return
+        updateReadyDialogShown = true
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_ready_title)
+            .setMessage(R.string.update_ready_message)
+            .setPositiveButton(R.string.update_install) { _, _ -> updateManager.completeUpdate() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun requestPlayReview() {

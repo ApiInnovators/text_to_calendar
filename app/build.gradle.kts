@@ -118,6 +118,7 @@ val jacocoTestReport by tasks.registering(JacocoReport::class) {
 
 dependencies {
 
+    implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.play:review:2.0.2")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.appcompat:appcompat:1.7.1")

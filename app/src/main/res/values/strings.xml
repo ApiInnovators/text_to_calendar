@@ -42,4 +42,7 @@
     <string name="choose_from_gallery">Choose from gallery</string>
     <string name="camera_file_failed">Couldn’t prepare a photo. Try again or choose an image from your gallery.</string>
     <string name="camera_unavailable">No camera app is available. You can choose an image from your gallery.</string>
+    <string name="update_ready_title">Update downloaded</string>
+    <string name="update_ready_message">The latest version is ready to install.</string>
+    <string name="update_install">Restart and update</string>
 </resources>
